@@ -59,7 +59,7 @@
   main:has(#roomScreen:not([hidden])) { padding:0; height:100dvh; }
   #roomScreen { display:flex; flex-direction:column; height:100%; }
   .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
-  #switchBtn { margin-left:auto; }
+  #menuBtn { margin-left:auto; }
   .me-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:#f6e7b8; border:2px solid #0e5a56; font-size:15px; flex:none; }
   .me-badge.speaker { background:#0e5a56; }
   .me-badge.listener { background:#f6e7b8; }
@@ -131,6 +131,15 @@
     .emoji-panel { grid-template-columns:repeat(12, 1fr); }
   }
   @media (max-width:560px) { .role-row { grid-template-columns:1fr; } }
+  .game-btn { display:block; width:100%; min-height:84px; font-size:26px; font-weight:800; padding:18px; margin-top:14px; background:#fffdf7; color:#0a403e; border:2px solid #0e5a56; border-radius:20px; }
+  .game-btn small { display:block; font-size:16px; font-weight:600; color:#4d6b66; margin-top:4px; }
+  .cast-bar { display:flex; flex-wrap:wrap; gap:8px; padding:8px 10px 0; }
+  .cast-btn { min-height:44px; font-size:17px; font-weight:800; padding:8px 14px; background:#fffdf7; color:#0a403e; border:2px solid #0e5a56; }
+  .cast-btn small { font-weight:600; color:#4d6b66; }
+  .cast-btn.mine { background:#0e5a56; color:#f7f3e8; }
+  .cast-btn.mine small { color:#cfe8df; }
+  .cast-btn.taken { opacity:.55; border-color:#b9d2c9; }
+  .scene-zh { font-size:17px; color:#cfe8df; margin-top:2px; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -156,11 +165,23 @@
     </div>
   </section>
 
+  <section id="menuScreen" hidden>
+    <div class="join-head">
+      <h1 id="menuTitle">選遊戲</h1>
+      <button id="langBtnMenu" class="lang-btn" type="button">EN</button>
+    </div>
+    <div class="card">
+      <button id="gameTalkBtn" class="game-btn" type="button"></button>
+      <button id="gameRpBtn" class="game-btn" type="button"></button>
+    </div>
+  </section>
+
   <section id="roomScreen" hidden>
     <div class="room-bar">
       <span id="meBadge" class="me-badge">
         <span id="connDot" class="conn-dot" title="連線狀態" aria-label="連線狀態"></span><span id="myRoleIcon">🎧</span>
               </span>
+      <button id="menuBtn" class="bar-btn switch" type="button">🎮</button>
       <button id="switchBtn" class="bar-btn switch" type="button"></button>
       <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗</button>
       <button id="langBtnRoom" class="lang-btn" type="button">EN</button>
@@ -178,7 +199,9 @@
         <button id="shuffleBtn" class="shuffle-tiny" type="button" hidden>🔀 換一題</button>
       </div>
       <div id="topicEn" class="topic-en">Loading…</div>
+      <div id="sceneZh" class="scene-zh" hidden></div>
     </div>
+    <div id="castBar" class="cast-bar" hidden></div>
 
     <div class="members-bar">
       <span id="listenerCount" class="hint"></span>
@@ -271,6 +294,39 @@ const TOPICS = [
   { en: "Should parents be allowed to change their baby's genes to avoid disease?", zh: "應該允許父母改變寶寶的基因來避免疾病嗎？", cat: "deep" },
 ];
 
+const SCENES = [
+  { en: "At a restaurant, the waiter brings the wrong dish.", zh: "在餐廳，服務生送錯菜。", roles: [["Customer", "顧客"], ["Waiter", "服務生"], ["Manager", "經理"]] },
+  { en: "At the airport, your suitcase is missing.", zh: "在機場，你的行李不見了。", roles: [["Traveler", "旅客"], ["Staff", "櫃檯人員"]] },
+  { en: "You want to return shoes that are too small.", zh: "你想退一雙太小的鞋。", roles: [["Customer", "顧客"], ["Clerk", "店員"]] },
+  { en: "At a hotel, the room next door is very noisy at night.", zh: "在飯店，隔壁房半夜很吵。", roles: [["Guest", "客人"], ["Front desk", "櫃檯"]] },
+  { en: "You are late for a job interview.", zh: "你面試遲到了。", roles: [["Applicant", "應徵者"], ["Interviewer", "面試官"]] },
+  { en: "Your phone screen is broken. You go to a repair shop.", zh: "手機螢幕破了，你去維修店。", roles: [["Customer", "顧客"], ["Repairman", "維修師"]] },
+  { en: "At the doctor, you have a bad cough for a week.", zh: "看醫生，你咳了一個星期。", roles: [["Patient", "病人"], ["Doctor", "醫生"]] },
+  { en: "You want to rent an apartment near the station.", zh: "你想租車站附近的公寓。", roles: [["Tenant", "租客"], ["Landlord", "房東"]] },
+  { en: "In a taxi, the driver takes a much longer road.", zh: "計程車司機繞了很遠的路。", roles: [["Passenger", "乘客"], ["Driver", "司機"]] },
+  { en: "At a coffee shop, you spill coffee on a stranger's shirt.", zh: "在咖啡店，你把咖啡灑在陌生人襯衫上。", roles: [["You", "你"], ["Stranger", "陌生人"], ["Barista", "店員"]] },
+  { en: "Your coworker always takes your snacks from the fridge.", zh: "同事總是拿你冰箱裡的零食。", roles: [["You", "你"], ["Coworker", "同事"], ["Boss", "老闆"]] },
+  { en: "At the market, you ask for a lower price for fruit.", zh: "在市場，你想跟攤販殺價買水果。", roles: [["Customer", "顧客"], ["Seller", "攤販"]] },
+  { en: "You lost your wallet on the bus.", zh: "你在公車上弄丟皮夾。", roles: [["Passenger", "乘客"], ["Driver", "司機"], ["Police", "警察"]] },
+  { en: "A friend wants to borrow money again.", zh: "朋友又想跟你借錢。", roles: [["You", "你"], ["Friend", "朋友"]] },
+  { en: "At school, your child forgot homework again.", zh: "在學校，你的小孩又忘記作業。", roles: [["Parent", "家長"], ["Teacher", "老師"], ["Child", "小孩"]] },
+  { en: "You order food online, but it never arrives.", zh: "你訂外送，但餐一直沒到。", roles: [["Customer", "顧客"], ["Delivery man", "外送員"], ["Shop owner", "店家"]] },
+  { en: "In a bookstore, you ask for a book for a ten-year-old.", zh: "在書店，你想找適合十歲小孩的書。", roles: [["Customer", "顧客"], ["Clerk", "店員"]] },
+  { en: "Your neighbor's dog barks all night.", zh: "鄰居的狗整夜叫。", roles: [["You", "你"], ["Neighbor", "鄰居"]] },
+  { en: "At the bank, you want to open a new account.", zh: "在銀行，你想開新帳戶。", roles: [["Customer", "顧客"], ["Bank clerk", "行員"]] },
+  { en: "You miss the last train home.", zh: "你錯過最後一班回家的火車。", roles: [["Traveler", "旅客"], ["Station staff", "站員"], ["Friend", "朋友"]] },
+  { en: "A hairdresser cuts your hair too short.", zh: "理髮師把頭髮剪太短。", roles: [["Customer", "顧客"], ["Hairdresser", "理髮師"]] },
+  { en: "You want to join a gym, but it is too expensive.", zh: "你想加入健身房，但太貴了。", roles: [["Customer", "顧客"], ["Salesman", "業務"]] },
+  { en: "At a party, you meet a friend you have not seen for ten years.", zh: "在派對上，你遇到十年沒見的朋友。", roles: [["You", "你"], ["Old friend", "老朋友"]] },
+  { en: "Your computer stops working before an important meeting.", zh: "重要會議前，電腦壞了。", roles: [["You", "你"], ["IT staff", "資訊人員"], ["Boss", "老闆"]] },
+  { en: "In a clothes shop, the size you want is sold out.", zh: "服飾店裡，你要的尺寸賣完了。", roles: [["Customer", "顧客"], ["Clerk", "店員"]] },
+  { en: "You ask a stranger to take a photo for you.", zh: "你請陌生人幫你拍照。", roles: [["Tourist", "遊客"], ["Stranger", "陌生人"]] },
+  { en: "At a wedding, you must give a short speech.", zh: "在婚禮上，你要簡短致詞。", roles: [["Best man", "伴郎"], ["Bride", "新娘"], ["Groom", "新郎"]] },
+  { en: "Your landlord wants to raise the rent.", zh: "房東想漲房租。", roles: [["Tenant", "租客"], ["Landlord", "房東"]] },
+  { en: "A customer is angry about a cold hamburger.", zh: "顧客因為漢堡是冷的很生氣。", roles: [["Customer", "顧客"], ["Clerk", "店員"], ["Manager", "經理"]] },
+  { en: "You teach your grandma to use a smartphone.", zh: "你教阿嬤用智慧型手機。", roles: [["You", "你"], ["Grandma", "阿嬤"]] },
+];
+
 const $ = (id) => document.getElementById(id);
 // 介面語言：全部中文或全部英文，選擇記在自己裝置上。
 const STR = {
@@ -291,6 +347,10 @@ const STR = {
     connected: "已連線", offline: "連線中斷",
     sendFail: "⚠️ 送出失敗", clearConfirm: "清空所有提示？", changeConfirm: "換一題？",
     newPrompt: "🔔 新提示！",
+    menuTitle: "選遊戲", gameTalk: "🎙 講者 / 聽眾", gameTalkSub: "抽題目，講者聊、聽眾給提示",
+    gameRp: "🎭 角色扮演", gameRpSub: "抽劇情，講者選角色來演",
+    sceneHead: "🎭 劇情", scenes: "📋 劇情", newScene: "🔀 抽劇情", allScenes: "📋 全部劇情",
+    changeSceneConfirm: "抽新劇情？", castTaken: "這個角色有人了。", speakerOnlyCast: "只有講者能選角色。",
   },
   en: {
     docTitle: "Speaker / Listener", title: "Speaker / Listener", name: "Name", roleLabel: "Role",
@@ -309,6 +369,10 @@ const STR = {
     connected: "Connected", offline: "Disconnected",
     sendFail: "⚠️ Failed to send", clearConfirm: "Clear all prompts?", changeConfirm: "Change topic?",
     newPrompt: "🔔 New prompt!",
+    menuTitle: "Pick a game", gameTalk: "🎙 Speaker / Listener", gameTalkSub: "Draw a topic. Speakers talk, listeners prompt",
+    gameRp: "🎭 Role Play", gameRpSub: "Draw a scene. Speakers pick a role and act",
+    sceneHead: "🎭 Scene", scenes: "📋 Scenes", newScene: "🔀 New scene", allScenes: "📋 All Scenes",
+    changeSceneConfirm: "Draw a new scene?", castTaken: "That role is taken.", speakerOnlyCast: "Only speakers can pick a role.",
   },
 };
 let lang = "zh";
@@ -338,6 +402,9 @@ let nickname = "";
 let uid = "";
 let db = null;
 let currentTopicEn = "";
+let game = "talk"; // talk = 講者/聽眾，rp = 角色扮演（各自一間房，資料分開）
+let myCast = ""; // 角色扮演選的角色（英文名），寫在成員名字後面
+let unsubs = [];
 let currentSuggestionIds = [];
 let renderSuggestions = null;
 // 最近聊過的 20 題存在自己裝置上，換話題時避開（不動資料庫結構）。
@@ -528,20 +595,12 @@ $("joinBtn").addEventListener("click", async () => {
       try { sessionStorage.setItem("englishSpeakingUid", uid); } catch (e) {}
     }
 
-    const memberRef = ref(db, `rooms/${room}/members/${uid}`);
-    await onDisconnect(memberRef).remove();
-    await set(memberRef, { name: nickname, role, ts: Date.now() });
-
-    // 房間還沒有話題時，放第一個話題；之後只有 Speaker 能換。
-    await runTransaction(ref(db, `rooms/${room}/topic`), (current) => current || randomTopic());
-
     $("joinScreen").hidden = true;
-    $("roomScreen").hidden = false;
+    $("menuScreen").hidden = false;
     inRoom = true;
     touchSession();
     setInterval(touchSession, 20000);
     setRole(role);
-    listen();
   } catch (err) {
     console.error(err);
     $("joinError").textContent = t("connFail");
@@ -549,9 +608,77 @@ $("joinBtn").addEventListener("click", async () => {
   }
 });
 
+function displayName() {
+  return myCast ? `${nickname} · ${myCast}`.slice(0, 30) : nickname;
+}
+async function enterGame(nextGame) {
+  game = nextGame;
+  myCast = "";
+  room = game === "rp" ? roomCode + "rp" : roomCode;
+  try {
+    const memberRef = ref(db, `rooms/${room}/members/${uid}`);
+    await onDisconnect(memberRef).remove();
+    await set(memberRef, { name: nickname, role, ts: Date.now() });
+    await runTransaction(ref(db, `rooms/${room}/topic`),
+      (current) => current || (game === "rp" ? randomScene() : randomTopic()));
+  } catch (e) { showToast(t("connFail")); return; }
+  $("menuScreen").hidden = true;
+  $("roomScreen").hidden = false;
+  $("castBar").hidden = game !== "rp";
+  $("sceneZh").hidden = game !== "rp";
+  applyLang();
+  listen();
+}
+$("gameTalkBtn").addEventListener("click", () => enterGame("talk"));
+$("gameRpBtn").addEventListener("click", () => enterGame("rp"));
+$("menuBtn").addEventListener("click", async () => {
+  for (const off of unsubs) { try { off(); } catch (e) {} }
+  unsubs = [];
+  try { if (db && uid) await set(ref(db, `rooms/${room}/members/${uid}`), null); } catch (e) {}
+  myCast = "";
+  $("roomScreen").hidden = true;
+  $("topicPanel").hidden = true;
+  $("menuScreen").hidden = false;
+});
+function randomScene(exceptEn = "") {
+  const pool = SCENES.filter(x => x.en !== exceptEn);
+  const sc = pool[Math.floor(Math.random() * pool.length)];
+  return { en: sc.en, zh: "", by: nickname, ts: Date.now() };
+}
+function renderCast() {
+  const bar = $("castBar");
+  if (game !== "rp") { bar.hidden = true; return; }
+  bar.hidden = false;
+  const scene = SCENES.find(x => x.en === currentTopicEn);
+  bar.replaceChildren();
+  if (!scene) return;
+  const taken = {};
+  for (const [id, m] of lastMemberEntries) {
+    const parts = String(m.name || "").split(" · ");
+    if (parts.length > 1) taken[parts.slice(1).join(" · ")] = { id, name: parts[0] };
+  }
+  myCast = Object.keys(taken).find(r => taken[r].id === uid) || "";
+  for (const [en, zh] of scene.roles) {
+    const b = document.createElement("button");
+    b.type = "button";
+    const owner = taken[en];
+    b.className = "cast-btn" + (owner && owner.id === uid ? " mine" : owner ? " taken" : "");
+    b.textContent = lang === "zh" ? `${zh} ` : `${en} `;
+    const small = document.createElement("small");
+    small.textContent = owner ? owner.name : (lang === "zh" ? en : zh);
+    b.append(small);
+    b.addEventListener("click", async () => {
+      if (role !== "speaker") { showToast(t("speakerOnlyCast")); return; }
+      if (owner && owner.id !== uid) { showToast(t("castTaken")); return; }
+      myCast = owner && owner.id === uid ? "" : en;
+      await update(ref(db, `rooms/${room}/members/${uid}`), { name: displayName() });
+    });
+    bar.append(b);
+  }
+}
 function listen() {
   let wasConnected = null;
-  onValue(ref(db, ".info/connected"), async (snap) => {
+  unsubs.push(onValue(ref(db, ".info/connected"), async (snap) => {
     const on = snap.val() === true;
     connState = on;
     const dot = $("connDot");
@@ -565,32 +692,37 @@ function listen() {
       try {
         const memberRef = ref(db, `rooms/${room}/members/${uid}`);
         await onDisconnect(memberRef).remove();
-        await set(memberRef, { name: nickname, role, ts: Date.now() });
+        await set(memberRef, { name: displayName(), role, ts: Date.now() });
       } catch (e) {}
     }
     wasConnected = on;
-  });
+  }));
 
-  onValue(ref(db, `rooms/${room}/members`), (snap) => {
+  unsubs.push(onValue(ref(db, `rooms/${room}/members`), (snap) => {
     const members = snap.val() || {};
     lastMemberEntries = Object.entries(members).sort((a, b) =>
       ((a[1].role === "speaker" ? 0 : 1) - (b[1].role === "speaker" ? 0 : 1))
       || ((a[0] === uid ? 0 : 1) - (b[0] === uid ? 0 : 1))
       || String(a[1].name || "").localeCompare(String(b[1].name || "")));
     renderMembers();
-  });
+    renderCast();
+  }));
 
-  onValue(ref(db, `rooms/${room}/topic`), (snap) => {
+  unsubs.push(onValue(ref(db, `rooms/${room}/topic`), (snap) => {
     const topic = snap.val();
     if (!topic) return;
     currentTopicEn = topic.en;
     rememberTopic(topic.en);
     $("topicEn").textContent = topic.en;
-    const topicIdx = TOPICS.findIndex(x => x.en === topic.en);
-    $("topicHeadLabel").textContent = t("topicHead") + (topicIdx >= 0 ? " · " + String(topicIdx + 1).padStart(2, "0") : "");
+    const bank = game === "rp" ? SCENES : TOPICS;
+    const topicIdx = bank.findIndex(x => x.en === topic.en);
+    $("topicHeadLabel").textContent = t(game === "rp" ? "sceneHead" : "topicHead") + (topicIdx >= 0 ? " · " + String(topicIdx + 1).padStart(2, "0") : "");
+    const scene = game === "rp" ? SCENES.find(x => x.en === topic.en) : null;
+    $("sceneZh").textContent = scene && lang === "zh" ? scene.zh : "";
+    renderCast();
     document.querySelectorAll(".topic-item").forEach(el =>
       el.classList.toggle("current", el.dataset.en === topic.en));
-  });
+  }));
 
   let seenSuggestionIds = null;
   let lastSuggestionsData = {};
@@ -634,7 +766,7 @@ function listen() {
     }
     return latestId;
   };
-  onValue(ref(db, `rooms/${room}/suggestions`), (snap) => {
+  unsubs.push(onValue(ref(db, `rooms/${room}/suggestions`), (snap) => {
     const data = snap.val() || {};
     const undoneIds = Object.entries(data).filter(([, item]) => !item.done)
       .sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).map(([id]) => id);
@@ -643,11 +775,11 @@ function listen() {
     seenSuggestionIds = new Set(Object.keys(data));
     if (isNewArrival && role === "speaker") alertNewSuggestion();
     renderSuggestions(data, isNewArrival);
-  });
+  }));
 
   // 即時反應：新反應以飄字顯示，舊的自動清掉。
   let seenReactionIds = null;
-  onValue(ref(db, `rooms/${room}/reactions`), (snap) => {
+  unsubs.push(onValue(ref(db, `rooms/${room}/reactions`), (snap) => {
     const data = snap.val() || {};
     const now = Date.now();
     for (const [id, item] of Object.entries(data)) {
@@ -655,7 +787,7 @@ function listen() {
       if (now - (item.ts || 0) > 15000) set(ref(db, `rooms/${room}/reactions/${id}`), null).catch(() => {});
     }
     seenReactionIds = new Set(Object.keys(data));
-  });
+  }));
 }
 function floatEmoji(emoji) {
   const el = document.createElement("div");
@@ -699,10 +831,11 @@ $("logoutBtn").addEventListener("click", async () => {
 $("switchBtn").addEventListener("click", async () => {
   // 允許多位 Speaker 同時存在：切換只改自己的角色，不影響別人。
   setRole(role === "speaker" ? "listener" : "speaker");
+  if (role !== "speaker") myCast = "";
   try {
-    localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room, role, ts: Date.now() }));
+    localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room: roomCode, role, ts: Date.now() }));
   } catch (e) {}
-  if (db && uid) await update(ref(db, `rooms/${room}/members/${uid}`), { role });
+  if (db && uid) await update(ref(db, `rooms/${room}/members/${uid}`), { role, name: displayName() });
 });
 
 // Speaker 可瀏覽全部 50 題並直接指定題目。
@@ -711,6 +844,31 @@ const expandedCats = new Set();
 function buildTopicList() {
   const list = $("topicList");
   list.replaceChildren();
+  if (game === "rp") {
+    for (const scene of SCENES) {
+      const b = document.createElement("button");
+      b.className = "topic-item" + (scene.en === currentTopicEn ? " current" : "");
+      b.type = "button";
+      const num = document.createElement("span");
+      num.className = "topic-num";
+      num.textContent = String(SCENES.indexOf(scene) + 1).padStart(2, "0");
+      b.append(num, document.createTextNode(scene.en));
+      const sub = document.createElement("span");
+      sub.className = "topic-zh";
+      sub.textContent = (lang === "zh" ? scene.zh + "｜" : "")
+        + scene.roles.map(r => lang === "zh" ? r[1] : r[0]).join("、");
+      b.append(sub);
+      b.dataset.en = scene.en;
+      b.addEventListener("click", async () => {
+        $("topicPanel").hidden = true;
+        if (role !== "speaker" || !db || scene.en === currentTopicEn) return;
+        await set(ref(db, `rooms/${room}/topic`),
+          { en: scene.en, zh: "", by: nickname, ts: Date.now() });
+      });
+      list.append(b);
+    }
+    return;
+  }
   if (!expandedCats.size) {
     const cur = TOPICS.find(x => x.en === currentTopicEn);
     if (cur) expandedCats.add(cur.cat);
@@ -789,13 +947,24 @@ function applyLang() {
   $("pickListener").textContent = t("listener");
   $("joinBtn").textContent = t("enter");
   $("sendBtn").textContent = t("send");
-  { const ti = TOPICS.findIndex(x => x.en === currentTopicEn);
-    $("topicHeadLabel").textContent = t("topicHead") + (ti >= 0 ? " · " + String(ti + 1).padStart(2, "0") : ""); }
+  { const bank = game === "rp" ? SCENES : TOPICS;
+    const ti = bank.findIndex(x => x.en === currentTopicEn);
+    $("topicHeadLabel").textContent = t(game === "rp" ? "sceneHead" : "topicHead") + (ti >= 0 ? " · " + String(ti + 1).padStart(2, "0") : "");
+    const scene = game === "rp" ? SCENES.find(x => x.en === currentTopicEn) : null;
+    $("sceneZh").textContent = scene && lang === "zh" ? scene.zh : ""; }
+  $("menuTitle").textContent = t("menuTitle");
+  $("gameTalkBtn").innerHTML = "";
+  $("gameTalkBtn").append(document.createTextNode(t("gameTalk")));
+  { const sm = document.createElement("small"); sm.textContent = t("gameTalkSub"); $("gameTalkBtn").append(sm); }
+  $("gameRpBtn").innerHTML = "";
+  $("gameRpBtn").append(document.createTextNode(t("gameRp")));
+  { const sm = document.createElement("small"); sm.textContent = t("gameRpSub"); $("gameRpBtn").append(sm); }
+  $("langBtnMenu").textContent = lang === "zh" ? "EN" : "中文";
   $("listenerHead").textContent = t("listenerHead");
-  $("topicListBtn").textContent = t("topics");
-  $("shuffleBtn").textContent = t("newTopic");
+  $("topicListBtn").textContent = t(game === "rp" ? "scenes" : "topics");
+  $("shuffleBtn").textContent = t(game === "rp" ? "newScene" : "newTopic");
   $("clearBtn").textContent = t("clear");
-  $("panelTitle").textContent = t("allTopics");
+  $("panelTitle").textContent = t(game === "rp" ? "allScenes" : "allTopics");
   $("topicCloseBtn").textContent = t("close");
   $("suggestionInput").placeholder = t("promptPh");
   $("langBtnJoin").textContent = lang === "zh" ? "EN" : "中文";
@@ -806,6 +975,7 @@ function applyLang() {
   }
   setRole(role);
   renderMembers();
+  renderCast();
   if (renderSuggestions) renderSuggestions();
   buildTopicList();
 }
@@ -816,6 +986,7 @@ function toggleLang() {
 }
 $("langBtnJoin").addEventListener("click", toggleLang);
 $("langBtnRoom").addEventListener("click", toggleLang);
+$("langBtnMenu").addEventListener("click", toggleLang);
 applyLang();
 // 3 分鐘內關閉重開：自動登入回房間。
 try {
@@ -835,8 +1006,9 @@ $("topicCloseBtn").addEventListener("click", () => { $("topicPanel").hidden = tr
 
 $("shuffleBtn").addEventListener("click", async () => {
   if (role !== "speaker" || !db) return;
-  if (!confirm(t("changeConfirm"))) return;
-  await set(ref(db, `rooms/${room}/topic`), randomTopic(currentTopicEn));
+  if (!confirm(t(game === "rp" ? "changeSceneConfirm" : "changeConfirm"))) return;
+  await set(ref(db, `rooms/${room}/topic`),
+    game === "rp" ? randomScene(currentTopicEn) : randomTopic(currentTopicEn));
 });
 
 let lastSendAt = 0;
