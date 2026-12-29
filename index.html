@@ -150,7 +150,7 @@
         <button id="pickListener" class="role" type="button">🎧 聽眾</button>
       </div>
       <label id="verifyLabel">驗證</label>
-      <button id="verifyBtn" class="verify-btn" type="button"><span id="verifyFill" class="verify-fill"></span><span id="verifyText" class="verify-text">按住 2 秒</span></button>
+      <button id="verifyBtn" class="verify-btn" type="button"><span id="verifyFill" class="verify-fill"></span><span id="verifyText" class="verify-text">按住 1 秒</span></button>
       <button id="joinBtn" class="big not-verified" type="button">進入</button>
       <p id="joinError" class="error"></p>
     </div>
@@ -284,7 +284,7 @@ const STR = {
     done: "完成", undo: "取消", noPrompts: "還沒有提示。", promptPh: "輸入提示…",
     people: (n) => `${n} 人`, you: "（你）",
     needName: "請輸入暱稱。", needRole: "請選講者或聽眾。",
-    verify: "驗證", hold: "按住 2 秒", verified: "✓ 已驗證", needVerify: "請先按住驗證。",
+    verify: "驗證", hold: "按住 1 秒", verified: "✓ 已驗證", needVerify: "請先按住驗證。",
     needInvite: "需要邀請連結。", tooFast: "太快了，稍等一下。",
     connFail: "連不上，請再試一次。", copied: "✅ 連結已複製", copyPrompt: "複製連結：",
     disconnected: "⚠️ 連線中斷…", reconnected: "✅ 已重新連線",
@@ -302,7 +302,7 @@ const STR = {
     done: "Done", undo: "Undo", noPrompts: "No prompts yet.", promptPh: "Type a prompt…",
     people: (n) => `${n} people`, you: " (you)",
     needName: "Enter your name.", needRole: "Pick Speaker or Listener.",
-    verify: "Verify", hold: "Hold for 2 seconds", verified: "✓ Verified", needVerify: "Hold the verify button first.",
+    verify: "Verify", hold: "Hold for 1 second", verified: "✓ Verified", needVerify: "Hold the verify button first.",
     needInvite: "Invite link needed.", tooFast: "Too fast. Wait a moment.",
     connFail: "Connection failed. Try again.", copied: "✅ Link copied", copyPrompt: "Copy this link:",
     disconnected: "⚠️ Disconnected…", reconnected: "✅ Reconnected",
@@ -453,7 +453,7 @@ $("copyLinkBtn").addEventListener("click", async () => {
   }
 });
 
-// 簡單真人驗證：按住按鈕 2 秒（擋用瀏覽器自動操作的機器人；同分頁重新整理不用重驗）。
+// 簡單真人驗證：按住按鈕 1 秒（擋用瀏覽器自動操作的機器人；同分頁重新整理不用重驗）。
 let verified = false;
 try { verified = sessionStorage.getItem("englishSpeakingVerified") === "1"; } catch (e) {}
 let holdStart = 0, holdRaf = null;
@@ -472,7 +472,7 @@ function startHold(e) {
   if (e) e.preventDefault();
   holdStart = performance.now();
   const step = (now) => {
-    const pct = Math.min(100, (now - holdStart) / 20); // 2000ms = 100%
+    const pct = Math.min(100, (now - holdStart) / 10); // 1000ms = 100%
     $("verifyFill").style.width = pct + "%";
     if (pct >= 100) {
       verified = true; holdRaf = null;
