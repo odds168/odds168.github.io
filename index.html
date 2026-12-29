@@ -173,6 +173,7 @@
     <div class="card">
       <button id="gameTalkBtn" class="game-btn" type="button"></button>
       <button id="gameRpBtn" class="game-btn" type="button"></button>
+      <button id="gameDbBtn" class="game-btn" type="button"></button>
     </div>
   </section>
 
@@ -327,6 +328,39 @@ const SCENES = [
   { en: "You teach your grandma to use a smartphone.", zh: "你教阿嬤用智慧型手機。", roles: [["You", "你"], ["Grandma", "阿嬤"]] },
 ];
 
+const DEBATES = [
+  { en: "Cats or dogs?", zh: "貓還是狗？", a: ["Cats", "貓"], b: ["Dogs", "狗"] },
+  { en: "Live in the city or in the countryside?", zh: "住城市還是鄉下？", a: ["City", "城市"], b: ["Countryside", "鄉下"] },
+  { en: "Summer or winter?", zh: "夏天還是冬天？", a: ["Summer", "夏天"], b: ["Winter", "冬天"] },
+  { en: "Rice or noodles?", zh: "飯還是麵？", a: ["Rice", "飯"], b: ["Noodles", "麵"] },
+  { en: "Work from home or in the office?", zh: "在家工作還是進辦公室？", a: ["Home", "在家"], b: ["Office", "辦公室"] },
+  { en: "Save money or enjoy life now?", zh: "存錢還是及時行樂？", a: ["Save", "存錢"], b: ["Enjoy now", "及時行樂"] },
+  { en: "Travel alone or with friends?", zh: "一個人旅行還是跟朋友？", a: ["Alone", "一個人"], b: ["With friends", "跟朋友"] },
+  { en: "Early bird or night owl?", zh: "早起還是夜貓子？", a: ["Early bird", "早起"], b: ["Night owl", "夜貓子"] },
+  { en: "Online shopping or real shops?", zh: "網購還是實體店？", a: ["Online", "網購"], b: ["Real shops", "實體店"] },
+  { en: "Coffee or tea?", zh: "咖啡還是茶？", a: ["Coffee", "咖啡"], b: ["Tea", "茶"] },
+  { en: "Big house far away or small flat in the city?", zh: "遠的大房子還是市區小公寓？", a: ["Big house", "大房子"], b: ["Small flat", "小公寓"] },
+  { en: "Movies at home or in a theater?", zh: "在家看電影還是去電影院？", a: ["At home", "在家"], b: ["Theater", "電影院"] },
+  { en: "Be rich or be famous?", zh: "有錢還是出名？", a: ["Rich", "有錢"], b: ["Famous", "出名"] },
+  { en: "Study alone or with a group?", zh: "自己讀書還是跟大家一起？", a: ["Alone", "自己"], b: ["Group", "一起"] },
+  { en: "Scooter or MRT in Taipei?", zh: "在台北騎機車還是搭捷運？", a: ["Scooter", "機車"], b: ["MRT", "捷運"] },
+  { en: "Sweet breakfast or salty breakfast?", zh: "甜早餐還是鹹早餐？", a: ["Sweet", "甜的"], b: ["Salty", "鹹的"] },
+  { en: "Work hard when young or enjoy when young?", zh: "年輕拚命還是年輕享樂？", a: ["Work hard", "拚命"], b: ["Enjoy", "享樂"] },
+  { en: "One big trip a year or many small trips?", zh: "一年一次大旅行還是多次小旅行？", a: ["One big trip", "大旅行"], b: ["Small trips", "小旅行"] },
+  { en: "Cook at home or eat out?", zh: "自己煮還是外食？", a: ["Cook", "自己煮"], b: ["Eat out", "外食"] },
+  { en: "Paper books or e-books?", zh: "紙本書還是電子書？", a: ["Paper", "紙本"], b: ["E-books", "電子書"] },
+  { en: "Live near parents or far from parents?", zh: "住爸媽附近還是遠一點？", a: ["Near", "附近"], b: ["Far", "遠一點"] },
+  { en: "High pay with stress or low pay with free time?", zh: "高薪高壓還是低薪自由？", a: ["High pay", "高薪"], b: ["Free time", "自由"] },
+  { en: "Beach holiday or mountain holiday?", zh: "海邊度假還是山上度假？", a: ["Beach", "海邊"], b: ["Mountain", "山上"] },
+  { en: "Text messages or phone calls?", zh: "傳訊息還是打電話？", a: ["Text", "訊息"], b: ["Call", "電話"] },
+  { en: "Buy a house or rent forever?", zh: "買房還是一直租屋？", a: ["Buy", "買房"], b: ["Rent", "租屋"] },
+  { en: "Morning shower or night shower?", zh: "早上洗澡還是晚上洗？", a: ["Morning", "早上"], b: ["Night", "晚上"] },
+  { en: "Team sports or solo sports?", zh: "團體運動還是個人運動？", a: ["Team", "團體"], b: ["Solo", "個人"] },
+  { en: "Spicy food or sweet food?", zh: "辣的還是甜的？", a: ["Spicy", "辣的"], b: ["Sweet", "甜的"] },
+  { en: "Learn English with apps or with real people?", zh: "用App學英文還是跟真人學？", a: ["Apps", "App"], b: ["Real people", "真人"] },
+  { en: "Plan everything or go with the flow?", zh: "凡事計畫還是隨緣？", a: ["Plan", "計畫"], b: ["Go with flow", "隨緣"] },
+];
+
 const $ = (id) => document.getElementById(id);
 // 介面語言：全部中文或全部英文，選擇記在自己裝置上。
 const STR = {
@@ -351,6 +385,9 @@ const STR = {
     gameRp: "🎭 角色扮演", gameRpSub: "抽劇情，講者選角色來演",
     sceneHead: "🎭 劇情", scenes: "📋 劇情", newScene: "🔀 抽劇情", allScenes: "📋 全部劇情",
     changeSceneConfirm: "抽新劇情？", castTaken: "這個角色有人了。", speakerOnlyCast: "只有講者能選角色。",
+    gameDb: "⚖️ 二選一辯論", gameDbSub: "講者選邊辯論，聽眾投票",
+    debateHead: "⚖️ 辯論", debates: "📋 題目", newDebate: "🔀 抽題目", allDebates: "📋 全部題目",
+    changeDebateConfirm: "抽新題目？", votes: "票",
   },
   en: {
     docTitle: "Speaker / Listener", title: "Speaker / Listener", name: "Name", roleLabel: "Role",
@@ -373,6 +410,9 @@ const STR = {
     gameRp: "🎭 Role Play", gameRpSub: "Draw a scene. Speakers pick a role and act",
     sceneHead: "🎭 Scene", scenes: "📋 Scenes", newScene: "🔀 New scene", allScenes: "📋 All Scenes",
     changeSceneConfirm: "Draw a new scene?", castTaken: "That role is taken.", speakerOnlyCast: "Only speakers can pick a role.",
+    gameDb: "⚖️ This or That Debate", gameDbSub: "Speakers pick a side, listeners vote",
+    debateHead: "⚖️ Debate", debates: "📋 Questions", newDebate: "🔀 New question", allDebates: "📋 All Questions",
+    changeDebateConfirm: "Draw a new question?", votes: "votes",
   },
 };
 let lang = "zh";
@@ -614,23 +654,24 @@ function displayName() {
 async function enterGame(nextGame) {
   game = nextGame;
   myCast = "";
-  room = game === "rp" ? roomCode + "rp" : roomCode;
+  room = game === "rp" ? roomCode + "rp" : game === "db" ? roomCode + "db" : roomCode;
   try {
     const memberRef = ref(db, `rooms/${room}/members/${uid}`);
     await onDisconnect(memberRef).remove();
     await set(memberRef, { name: nickname, role, ts: Date.now() });
     await runTransaction(ref(db, `rooms/${room}/topic`),
-      (current) => current || (game === "rp" ? randomScene() : randomTopic()));
+      (current) => current || (game === "rp" ? randomScene() : game === "db" ? randomDebate() : randomTopic()));
   } catch (e) { showToast(t("connFail")); return; }
   $("menuScreen").hidden = true;
   $("roomScreen").hidden = false;
-  $("castBar").hidden = game !== "rp";
-  $("sceneZh").hidden = game !== "rp";
+  $("castBar").hidden = game === "talk";
+  $("sceneZh").hidden = game === "talk";
   applyLang();
   listen();
 }
 $("gameTalkBtn").addEventListener("click", () => enterGame("talk"));
 $("gameRpBtn").addEventListener("click", () => enterGame("rp"));
+$("gameDbBtn").addEventListener("click", () => enterGame("db"));
 $("menuBtn").addEventListener("click", async () => {
   for (const off of unsubs) { try { off(); } catch (e) {} }
   unsubs = [];
@@ -640,6 +681,11 @@ $("menuBtn").addEventListener("click", async () => {
   $("topicPanel").hidden = true;
   $("menuScreen").hidden = false;
 });
+function randomDebate(exceptEn = "") {
+  const pool = DEBATES.filter(x => x.en !== exceptEn);
+  const d = pool[Math.floor(Math.random() * pool.length)];
+  return { en: d.en, zh: "", by: nickname, ts: Date.now() };
+}
 function randomScene(exceptEn = "") {
   const pool = SCENES.filter(x => x.en !== exceptEn);
   const sc = pool[Math.floor(Math.random() * pool.length)];
@@ -647,7 +693,40 @@ function randomScene(exceptEn = "") {
 }
 function renderCast() {
   const bar = $("castBar");
-  if (game !== "rp") { bar.hidden = true; return; }
+  if (game === "talk") { bar.hidden = true; return; }
+  if (game === "db") {
+    bar.hidden = false;
+    const debate = DEBATES.find(x => x.en === currentTopicEn);
+    bar.replaceChildren();
+    if (!debate) return;
+    const sides = { A: [], B: [] };
+    for (const [id, m] of lastMemberEntries) {
+      const parts = String(m.name || "").split(" · ");
+      const side = parts[parts.length - 1];
+      if (parts.length > 1 && (side === "A" || side === "B"))
+        sides[side].push({ id, name: parts[0], role: m.role });
+    }
+    myCast = sides.A.some(x => x.id === uid) ? "A" : sides.B.some(x => x.id === uid) ? "B" : "";
+    for (const side of ["A", "B"]) {
+      const opt = side === "A" ? debate.a : debate.b;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cast-btn" + (myCast === side ? " mine" : "");
+      b.style.flex = "1 1 40%";
+      b.textContent = (lang === "zh" ? opt[1] : opt[0]) + " ";
+      const small = document.createElement("small");
+      const voters = sides[side].filter(x => x.role !== "speaker").length;
+      const speakers = sides[side].filter(x => x.role === "speaker").map(x => x.name).join("、");
+      small.textContent = `${voters} ${t("votes")}` + (speakers ? `｜🎙 ${speakers}` : "");
+      b.append(small);
+      b.addEventListener("click", async () => {
+        myCast = myCast === side ? "" : side;
+        await update(ref(db, `rooms/${room}/members/${uid}`), { name: displayName() });
+      });
+      bar.append(b);
+    }
+    return;
+  }
   bar.hidden = false;
   const scene = SCENES.find(x => x.en === currentTopicEn);
   bar.replaceChildren();
@@ -714,10 +793,10 @@ function listen() {
     currentTopicEn = topic.en;
     rememberTopic(topic.en);
     $("topicEn").textContent = topic.en;
-    const bank = game === "rp" ? SCENES : TOPICS;
+    const bank = game === "rp" ? SCENES : game === "db" ? DEBATES : TOPICS;
     const topicIdx = bank.findIndex(x => x.en === topic.en);
-    $("topicHeadLabel").textContent = t(game === "rp" ? "sceneHead" : "topicHead") + (topicIdx >= 0 ? " · " + String(topicIdx + 1).padStart(2, "0") : "");
-    const scene = game === "rp" ? SCENES.find(x => x.en === topic.en) : null;
+    $("topicHeadLabel").textContent = t(game === "rp" ? "sceneHead" : game === "db" ? "debateHead" : "topicHead") + (topicIdx >= 0 ? " · " + String(topicIdx + 1).padStart(2, "0") : "");
+    const scene = game === "rp" ? SCENES.find(x => x.en === topic.en) : game === "db" ? DEBATES.find(x => x.en === topic.en) : null;
     $("sceneZh").textContent = scene && lang === "zh" ? scene.zh : "";
     renderCast();
     document.querySelectorAll(".topic-item").forEach(el =>
@@ -831,7 +910,7 @@ $("logoutBtn").addEventListener("click", async () => {
 $("switchBtn").addEventListener("click", async () => {
   // 允許多位 Speaker 同時存在：切換只改自己的角色，不影響別人。
   setRole(role === "speaker" ? "listener" : "speaker");
-  if (role !== "speaker") myCast = "";
+  if (role !== "speaker" && game === "rp") myCast = "";
   try {
     localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room: roomCode, role, ts: Date.now() }));
   } catch (e) {}
@@ -844,19 +923,20 @@ const expandedCats = new Set();
 function buildTopicList() {
   const list = $("topicList");
   list.replaceChildren();
-  if (game === "rp") {
-    for (const scene of SCENES) {
+  if (game === "rp" || game === "db") {
+    for (const scene of (game === "rp" ? SCENES : DEBATES)) {
       const b = document.createElement("button");
       b.className = "topic-item" + (scene.en === currentTopicEn ? " current" : "");
       b.type = "button";
       const num = document.createElement("span");
       num.className = "topic-num";
-      num.textContent = String(SCENES.indexOf(scene) + 1).padStart(2, "0");
+      num.textContent = String((game === "rp" ? SCENES : DEBATES).indexOf(scene) + 1).padStart(2, "0");
       b.append(num, document.createTextNode(scene.en));
       const sub = document.createElement("span");
       sub.className = "topic-zh";
       sub.textContent = (lang === "zh" ? scene.zh + "｜" : "")
-        + scene.roles.map(r => lang === "zh" ? r[1] : r[0]).join("、");
+        + (scene.roles ? scene.roles.map(r => lang === "zh" ? r[1] : r[0]).join("、")
+          : (lang === "zh" ? scene.a[1] + " vs " + scene.b[1] : scene.a[0] + " vs " + scene.b[0]));
       b.append(sub);
       b.dataset.en = scene.en;
       b.addEventListener("click", async () => {
@@ -947,10 +1027,10 @@ function applyLang() {
   $("pickListener").textContent = t("listener");
   $("joinBtn").textContent = t("enter");
   $("sendBtn").textContent = t("send");
-  { const bank = game === "rp" ? SCENES : TOPICS;
+  { const bank = game === "rp" ? SCENES : game === "db" ? DEBATES : TOPICS;
     const ti = bank.findIndex(x => x.en === currentTopicEn);
-    $("topicHeadLabel").textContent = t(game === "rp" ? "sceneHead" : "topicHead") + (ti >= 0 ? " · " + String(ti + 1).padStart(2, "0") : "");
-    const scene = game === "rp" ? SCENES.find(x => x.en === currentTopicEn) : null;
+    $("topicHeadLabel").textContent = t(game === "rp" ? "sceneHead" : game === "db" ? "debateHead" : "topicHead") + (ti >= 0 ? " · " + String(ti + 1).padStart(2, "0") : "");
+    const scene = game === "rp" ? SCENES.find(x => x.en === currentTopicEn) : game === "db" ? DEBATES.find(x => x.en === currentTopicEn) : null;
     $("sceneZh").textContent = scene && lang === "zh" ? scene.zh : ""; }
   $("menuTitle").textContent = t("menuTitle");
   $("gameTalkBtn").innerHTML = "";
@@ -959,12 +1039,15 @@ function applyLang() {
   $("gameRpBtn").innerHTML = "";
   $("gameRpBtn").append(document.createTextNode(t("gameRp")));
   { const sm = document.createElement("small"); sm.textContent = t("gameRpSub"); $("gameRpBtn").append(sm); }
+  $("gameDbBtn").innerHTML = "";
+  $("gameDbBtn").append(document.createTextNode(t("gameDb")));
+  { const sm = document.createElement("small"); sm.textContent = t("gameDbSub"); $("gameDbBtn").append(sm); }
   $("langBtnMenu").textContent = lang === "zh" ? "EN" : "中文";
   $("listenerHead").textContent = t("listenerHead");
-  $("topicListBtn").textContent = t(game === "rp" ? "scenes" : "topics");
-  $("shuffleBtn").textContent = t(game === "rp" ? "newScene" : "newTopic");
+  $("topicListBtn").textContent = t(game === "rp" ? "scenes" : game === "db" ? "debates" : "topics");
+  $("shuffleBtn").textContent = t(game === "rp" ? "newScene" : game === "db" ? "newDebate" : "newTopic");
   $("clearBtn").textContent = t("clear");
-  $("panelTitle").textContent = t(game === "rp" ? "allScenes" : "allTopics");
+  $("panelTitle").textContent = t(game === "rp" ? "allScenes" : game === "db" ? "allDebates" : "allTopics");
   $("topicCloseBtn").textContent = t("close");
   $("suggestionInput").placeholder = t("promptPh");
   $("langBtnJoin").textContent = lang === "zh" ? "EN" : "中文";
@@ -1006,9 +1089,9 @@ $("topicCloseBtn").addEventListener("click", () => { $("topicPanel").hidden = tr
 
 $("shuffleBtn").addEventListener("click", async () => {
   if (role !== "speaker" || !db) return;
-  if (!confirm(t(game === "rp" ? "changeSceneConfirm" : "changeConfirm"))) return;
+  if (!confirm(t(game === "rp" ? "changeSceneConfirm" : game === "db" ? "changeDebateConfirm" : "changeConfirm"))) return;
   await set(ref(db, `rooms/${room}/topic`),
-    game === "rp" ? randomScene(currentTopicEn) : randomTopic(currentTopicEn));
+    game === "rp" ? randomScene(currentTopicEn) : game === "db" ? randomDebate(currentTopicEn) : randomTopic(currentTopicEn));
 });
 
 let lastSendAt = 0;
